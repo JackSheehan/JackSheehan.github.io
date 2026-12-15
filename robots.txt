@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://jacksheehan.dev/sitemap.xml

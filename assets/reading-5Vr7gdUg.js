@@ -1,0 +1,1 @@
+import{i as e}from"./logbook-NPwYy0us.js";e(document.body.dataset.page===`story`?`Story`:`Article`);

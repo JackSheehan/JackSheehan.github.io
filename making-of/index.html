@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>I turned my CV into a world you can sail around | Jack Sheehan</title>
+ <meta name="description" content="Building a miniature sea with Blender and Three.js. How a boat finds its way around five ports, the weather follows Galway and the harbour fits in a browser.">
+ <link rel="canonical" href="https://jacksheehan.dev/making-of/">
+ <link rel="icon" type="image/png" sizes="180x180" href="/boat.png">
+ <link rel="apple-touch-icon" href="/boat.png">
+ <meta property="og:type" content="article">
+ <meta property="og:url" content="https://jacksheehan.dev/making-of/">
+ <meta property="og:site_name" content="Jack Sheehan">
+ <meta property="og:title" content="I turned my CV into a world you can sail around | Jack Sheehan">
+ <meta property="og:description" content="Building a miniature sea with Blender and Three.js. How a boat finds its way around five ports, the weather follows Galway and the harbour fits in a browser.">
+ <meta property="og:image" content="https://jacksheehan.dev/galway.jpg">
+ <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+ <meta property="og:image:alt" content="Jack Sheehan’s miniature Galway harbour, with a red fishing boat and lighthouse.">
+ <meta name="twitter:card" content="summary_large_image">
+ <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"I turned my CV into a world you can sail around","datePublished":"2026-12-15","author":{"@type":"Person","@id":"https://jacksheehan.dev/#jack","name":"Jack Sheehan","url":"https://jacksheehan.dev/about/","jobTitle":"Backend Engineer and Tech Lead","worksFor":{"@type":"Organization","name":"Monzo"},"homeLocation":{"@type":"City","name":"Galway, Ireland"},"sameAs":["https://github.com/JackSheehan","https://www.linkedin.com/in/jack-sheehan-679a118a/"]},"image":"https://jacksheehan.dev/galway.jpg","url":"https://jacksheehan.dev/making-of/","description":"Building a miniature sea with Blender and Three.js. How a boat finds its way around five ports, the weather follows Galway and the harbour fits in a browser."}</script>
+    <script type="module" crossorigin src="/assets/logbook-NPwYy0us.js"></script>
+    <script type="module" crossorigin src="/assets/reading-5Vr7gdUg.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/reading-CBc107u4.css">
+  </head>
+  <body data-page="article">
+    <header><nav aria-label="Main"><a class="brand" href="/">Jack Sheehan</a><a href="/about/">My story</a><a href="/making-of/">Making of</a></nav></header>
+
+    <main>
+      <article>
+        <div class="intro">
+          <small>Workshop &nbsp; / &nbsp; <time datetime="2026-12-15">15 December 2026</time></small>
+          <h1>I turned my CV into a world you can sail around</h1>
+          <p>By <a href="/about/">Jack Sheehan</a></p>
+        </div>
+        <div class="copy">
+          <p>
+            There’s a fairly serious geographical error on <a href="/">my website</a>. You can sail a fishing
+            boat straight from Galway to Manchester, past a university and a Ferris wheel, without ever
+            leaving the bay.
+          </p>
+          <p>
+            Galway appears twice in my story. I moved there to study Computer Science and came back years
+            later to work on Monzo Business. With both Galways on the same shoreline, you can get from one to
+            the other in seconds.
+          </p>
+        </div>
+        <figure>
+          <a href="/"
+            ><img
+              src="/chart.webp"
+              alt="Five little waterfronts around a circular sea, with a red boat setting out from Galway Bay"
+              width="800"
+              height="800"
+          /></a>
+          <figcaption>The Corrib leaving Galway Bay. The university is the next stop clockwise.</figcaption>
+        </figure>
+        <div class="copy">
+          <h2>How to turn a boat without making it skate</h2>
+          <p>
+            Try this. <a href="/#home">Set sail</a>, tap the water on one side of the boat, then tap behind
+            it. Watch the bow as it turns.
+          </p>
+          <p>
+            The steering has two jobs. The first is to work out how far to turn. If the boat is pointing at
+            359° and the target is at 1°, the useful answer is two degrees. Subtract the headings and you get
+            −358°. This is the bit of the TypeScript that sorts that out.
+          </p>
+          <pre><code>let delta = v.angle() - helm.turn
+delta = Math.atan2(Math.sin(delta), Math.cos(delta))</code></pre>
+          <p>
+            Here <code>v</code> points from the boat to the target. Taking the sine and cosine puts the
+            difference back on a circle. <code>atan2</code> gives back the signed angle in radians, within
+            half a turn of zero.
+          </p>
+          <p>
+            The second job is to slow down. If the boat carries on at full speed while you’re asking it to
+            turn back on itself, it sails a great big loop. Here’s the multiplier on forward movement.
+          </p>
+          <pre><code>0.33 + 0.67 * Math.max(0, Math.cos(delta))</code></pre>
+          <p>
+            Point straight at the target and you get full speed. At 60° you get about two thirds. At 90° or
+            more you’re down to a third. The Corrib keeps moving in the direction its bow is pointing, even
+            when your finger is somewhere else entirely.
+          </p>
+          <h2>7,465 pieces in a 194 KiB file</h2>
+          <p>
+            Take a look at the windows along the Manchester waterfront. There are an awful lot of little
+            rectangles doing much the same job.
+          </p>
+        </div>
+        <figure class="quay">
+          <img
+            loading="lazy"
+            src="/manchester.webp"
+            alt="A miniature red-brick Manchester waterfront with a clock tower and rows of windows"
+            width="1200"
+            height="514"
+          />
+          <figcaption><a href="/#manchester">Manchester in the rain ↗</a></figcaption>
+        </figure>
+        <div class="copy">
+          <p>
+            The Blender scene is built with Python. The exporter writes out 22 reusable shapes and a list of
+            where to put each copy, how to turn and scale it, and what colour to paint it. Across the
+            buildings, rooms and props, that comes to 7,465 placements in the compressed model file.
+          </p>
+          <p>
+            In the browser, Three.js draws batches of those copies with <code>InstancedMesh</code>. The
+            windows get a separate batch. That means I can turn the lights on across the whole harbour by
+            changing a single material.
+          </p>
+          <p>To see it happen, open the clock and switch from Day to Night.</p>
+          <h2>The bit of Galway that’s real</h2>
+          <p>
+            There’s a deliberate difference between the two Galways. The university sits in morning light. The
+            view from home follows the time in Galway, with cloud, wind and rain from
+            <a href="https://open-meteo.com/">Open-Meteo</a>. The weather request always uses the same spot on
+            the west coast of Ireland.
+          </p>
+          <p>
+            Turn on the sound and both places play the same tune. The sea drops by eight decibels when the
+            music comes in. Sail away and the song fades out. If you turn straight back, it picks up where it
+            would have been playing.
+          </p>
+          <p>One last thing to try. Set sail and give the horn two short blasts. There’s a sixth island.</p>
+          <p class="end"><a href="/">Take the Corrib out →</a></p>
+        </div>
+      </article>
+    </main>
+    <footer><a href="/">← Set sail</a><a href="mailto:contact@jacksheehan.dev">Email Jack</a><a href="https://github.com/JackSheehan">GitHub</a><a href="https://www.linkedin.com/in/jack-sheehan-679a118a/">LinkedIn</a></footer>
+
+        <button id="privacy" aria-controls="consent" aria-expanded="false" hidden>Privacy</button>
+    <aside id="consent" aria-label="Optional analytics" hidden>
+      <span id="privacy-state">Share anonymous visit stats?</span>
+      <button id="privacy-more" aria-controls="privacy-info">Details</button>
+      <div id="privacy-info" hidden>
+        <p>
+          With your permission, I use Cloudflare to see how quickly the site loads, where visits come from and
+          which parts of the trip people explore.
+        </p>
+        <p>
+          The logbook counts actions such as opening stories, playing music and clicking contact links. It
+          groups arrivals by country, referral source, browser and device. It saves no names, IP addresses or
+          visitor IDs.
+        </p>
+        <p>
+          Cloudflare processes requests, including IP addresses, to deliver the service. Only your preference
+          is saved on this device for six months. You can change it under Privacy at any time. Turning
+          analytics off reloads the site.
+        </p>
+        <p>
+          <a href="https://www.cloudflare.com/web-analytics/" target="_blank" rel="noopener noreferrer"
+            >Cloudflare Web Analytics ↗</a
+          >
+          · <a href="mailto:contact@jacksheehan.dev">Email Jack</a>
+        </p>
+      </div>
+      <div id="privacy-actions">
+        <button id="no-stats">No thanks</button><button id="yes-stats">Allow</button>
+      </div>
+    </aside>
+
+  </body>
+</html>
+
+<!-- three
+The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+ -->
+
+<!-- @fontsource/damion
+Copyright 2014 The Damion Project Authors (https://github.com/googlefonts/damionFont)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+–––––––––––––––––––––––––––––-
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+–––––––––––––––––––––––––––––-
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting – in part or in whole – any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+ -->
+
+<!-- @fontsource-variable/fraunces
+Copyright 2020 The Fraunces Project Authors (github.com/undercasetype/Fraunces) Fraunces-Italic[SOFT,WONK,opsz,wght].ttf: Copyright 2020 The Fraunces Project Authors (github.com/undercasetype/Fraunces)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+–––––––––––––––––––––––––––––-
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+–––––––––––––––––––––––––––––-
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting – in part or in whole – any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+ -->
+
+<!-- @fontsource-variable/nunito
+Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito) Nunito-Italic[wght].ttf: Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+–––––––––––––––––––––––––––––-
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+–––––––––––––––––––––––––––––-
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting – in part or in whole – any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+ -->
